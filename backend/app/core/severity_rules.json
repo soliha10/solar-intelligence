@@ -1,0 +1,21 @@
+{
+  "_comment": "Severity rules for AI detections (docs/AI_MODEL.md). Severity is derived from the defect class and simulated measurements, never from model confidence. Thresholds are simplified, IEC TS 62446-3-inspired values for the simulation and must be calibrated before real use.",
+  "class_map": {
+    "rgb": {
+      "soiling": "SOILING",
+      "partial_shading": "PARTIAL_SHADING",
+      "surface_damage": "VISIBLE_MECHANICAL_DAMAGE"
+    },
+    "thermal": {
+      "hotspot": "HOTSPOT"
+    }
+  },
+  "rules": {
+    "HOTSPOT": { "metric": "delta_t_c", "thresholds": [[20, "CRITICAL"], [10, "HIGH"], [5, "MEDIUM"]], "default": "LOW" },
+    "SOILING": { "metric": "panel_area_fraction", "thresholds": [[0.25, "HIGH"], [0.1, "MEDIUM"]], "default": "LOW" },
+    "PARTIAL_SHADING": { "metric": "panel_area_fraction", "thresholds": [[0.3, "MEDIUM"]], "default": "LOW" },
+    "VISIBLE_MECHANICAL_DAMAGE": { "metric": "panel_area_fraction", "thresholds": [[0.04, "CRITICAL"]], "default": "HIGH" }
+  },
+  "review_confidence_below": 0.5,
+  "panel_centre_margin": 0.0
+}

@@ -1,0 +1,158 @@
+from enum import StrEnum
+
+
+class UserRole(StrEnum):
+    ADMIN = "ADMIN"
+    PLANT_MANAGER = "PLANT_MANAGER"
+    DRONE_OPERATOR = "DRONE_OPERATOR"
+    DIAGNOSTIC_ENGINEER = "DIAGNOSTIC_ENGINEER"
+    OM_SPECIALIST = "OM_SPECIALIST"
+
+
+class PlantStatus(StrEnum):
+    OPERATIONAL = "OPERATIONAL"
+    UNDER_MAINTENANCE = "UNDER_MAINTENANCE"
+    UNDER_CONSTRUCTION = "UNDER_CONSTRUCTION"
+    OFFLINE = "OFFLINE"
+    DECOMMISSIONED = "DECOMMISSIONED"
+
+
+class InspectionType(StrEnum):
+    RGB = "RGB"
+    THERMAL = "THERMAL"
+    RGB_AND_THERMAL = "RGB_AND_THERMAL"
+
+
+class InspectionStatus(StrEnum):
+    PLANNED = "PLANNED"
+    IN_PROGRESS = "IN_PROGRESS"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class ImageType(StrEnum):
+    RGB = "RGB"
+    THERMAL = "THERMAL"
+
+
+class DefectSeverity(StrEnum):
+    CRITICAL = "CRITICAL"
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class DefectStatus(StrEnum):
+    OPEN = "OPEN"
+    UNDER_REVIEW = "UNDER_REVIEW"
+    IN_REPAIR = "IN_REPAIR"
+    RESOLVED = "RESOLVED"
+    FALSE_POSITIVE = "FALSE_POSITIVE"
+
+
+class DetectionSource(StrEnum):
+    DEMO = "DEMO"
+    AI_MODEL = "AI_MODEL"
+    MANUAL = "MANUAL"
+
+
+class DefectType(StrEnum):
+    # Thermal modality
+    HOTSPOT = "HOTSPOT"
+    UNEVEN_HEATING = "UNEVEN_HEATING"
+    ABNORMAL_THERMAL_ZONE = "ABNORMAL_THERMAL_ZONE"
+    # RGB modality
+    VISIBLE_MECHANICAL_DAMAGE = "VISIBLE_MECHANICAL_DAMAGE"
+    SURFACE_CRACK = "SURFACE_CRACK"
+    SOILING = "SOILING"
+    DUST_OR_SAND = "DUST_OR_SAND"
+    PARTIAL_SHADING = "PARTIAL_SHADING"
+    FRAME_OR_MOUNT_DAMAGE = "FRAME_OR_MOUNT_DAMAGE"
+    VISUAL_ANOMALY = "VISUAL_ANOMALY"
+
+
+class TaskPriority(StrEnum):
+    URGENT = "URGENT"
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class TaskStatus(StrEnum):
+    OPEN = "OPEN"
+    ASSIGNED = "ASSIGNED"
+    IN_PROGRESS = "IN_PROGRESS"
+    COMPLETED = "COMPLETED"
+    CANCELLED = "CANCELLED"
+
+
+class DiagnosticRunStatus(StrEnum):
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+
+
+class EntityType(StrEnum):
+    USER = "USER"
+    PLANT = "PLANT"
+    INSPECTION = "INSPECTION"
+    IMAGE = "IMAGE"
+    DEFECT = "DEFECT"
+    MAINTENANCE_TASK = "MAINTENANCE_TASK"
+    REPORT = "REPORT"
+    MISSION = "MISSION"
+    PANEL = "PANEL"
+
+
+class PanelInspectionStatus(StrEnum):
+    NOT_INSPECTED = "NOT_INSPECTED"
+    INSPECTED = "INSPECTED"
+
+
+class PanelCondition(StrEnum):
+    NOT_INSPECTED = "NOT_INSPECTED"
+    NORMAL = "NORMAL"
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class MissionStatus(StrEnum):
+    PLANNED = "PLANNED"
+    RUNNING = "RUNNING"
+    PAUSED = "PAUSED"
+    RETURNING = "RETURNING"
+    COMPLETED = "COMPLETED"
+    ABORTED = "ABORTED"
+    FAILED = "FAILED"
+
+
+class WaypointKind(StrEnum):
+    HOME = "HOME"
+    TAKEOFF = "TAKEOFF"
+    TRANSIT = "TRANSIT"
+    INSPECT = "INSPECT"
+    RETURN = "RETURN"
+    LAND = "LAND"
+
+
+class WaypointStatus(StrEnum):
+    PENDING = "PENDING"
+    REACHED = "REACHED"
+    CAPTURED = "CAPTURED"
+    FAILED = "FAILED"
+    SKIPPED = "SKIPPED"
+
+
+class CaptureStatus(StrEnum):
+    PENDING = "PENDING"
+    PROCESSED = "PROCESSED"
+    FAILED = "FAILED"
+
+
+class DroneStatus(StrEnum):
+    IDLE = "IDLE"
+    FLYING = "FLYING"
+    OFFLINE = "OFFLINE"

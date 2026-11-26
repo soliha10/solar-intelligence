@@ -1,0 +1,17 @@
+{
+  "resolution": 640,
+  "engine": "BLENDER_EEVEE_NEXT",
+  "samples": 32,
+  "camera_distance": [2.6, 3.4],
+  "camera_tilt_jitter_deg": 6.0,
+  "fov_deg": 40.0,
+  "sun_strength": [2.0, 6.0],
+  "sun_elevation_deg": [25.0, 70.0],
+  "sun_azimuth_deg": [0.0, 360.0],
+  "normal_fraction": 0.22,
+  "defect_weights": {"SOILING": 0.35, "PARTIAL_SHADING": 0.20, "SURFACE_DAMAGE": 0.15},
+  "dust_alpha": [0.35, 0.75],
+  "hotspot_intensity_c": [15.0, 35.0],
+  "hotspot_sigma": [0.03, 0.08],
+  "val_fraction": 0.2
+}
