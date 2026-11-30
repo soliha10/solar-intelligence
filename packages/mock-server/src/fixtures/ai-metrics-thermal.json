@@ -1,0 +1,63 @@
+{
+  "modality": "thermal",
+  "model": "yolo26n-thermal-synthetic",
+  "model_version": "20261127.1118",
+  "evaluated_at": "2026-11-27T11:19:09.681029+00:00",
+  "dataset_split": "synthetic/val",
+  "images": 200,
+  "precision": 0.9856728051770858,
+  "recall": 0.9891304347826086,
+  "map50": 0.9937652173913043,
+  "map50_95": 0.9537431744081669,
+  "per_class": [
+    {
+      "class_name": "hotspot",
+      "precision": 0.9977762797525184,
+      "recall": 1.0,
+      "map50": 0.995,
+      "map50_95": 0.9376677239427238
+    },
+    {
+      "class_name": "uneven_heating",
+      "precision": 0.9735693306016533,
+      "recall": 0.9782608695652174,
+      "map50": 0.9925304347826087,
+      "map50_95": 0.9698186248736098
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "hotspot",
+      "uneven_heating",
+      "background"
+    ],
+    "matrix": [
+      [
+        45,
+        0,
+        1
+      ],
+      [
+        0,
+        45,
+        5
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "axes": "rows=predicted, columns=true",
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.45
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.09164582500488905,
+    "inference": 1.9591570849956954,
+    "loss": 1.9799995243374724e-05,
+    "postprocess": 3.5534641699996428
+  },
+  "synthetic_only": true,
+  "note": "Metrics computed on synthetic validation images only; they do not predict real-world performance."
+}

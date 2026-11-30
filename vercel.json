@@ -1,0 +1,11 @@
+{
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [{ "source": "/sim", "destination": "/sim/", "permanent": false }],
+  "rewrites": [
+    { "source": "/sim/(.*)", "destination": "/sim/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

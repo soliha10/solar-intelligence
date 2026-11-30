@@ -15,7 +15,7 @@ row index increases along **+Z**.
 | Module width `W` (along X) | 1.0 |
 | Module length `L` (along slope) | 1.7 |
 | Module thickness | 0.04 |
-| Tilt `θ` | 25° — top edge raised toward **−Z**, module faces **+Z** and up |
+| Tilt `θ` | 25° - top edge raised toward **−Z**, module faces **+Z** and up |
 | Module centre height | 1.2 |
 | Column pitch | 1.1 (gap 0.1) |
 | Row pitch | 4.0 |
@@ -74,19 +74,19 @@ Panel texture aspect 1 : 1.7 (e.g. 256 × 435 px).
 
 Defects (drawn into the panel texture; parameters in §6):
 
-* **SOILING** — 3–7 soft-edged ellipses of `#A08660`, alpha 0.35–0.75, clustered around
-  (u, v) within radius `size` (0.15–0.35 of width); variant `band`: a soft band along the
+* **SOILING** - 3-7 soft-edged ellipses of `#A08660`, alpha 0.35-0.75, clustered around
+  (u, v) within radius `size` (0.15-0.35 of width); variant `band`: a soft band along the
   bottom edge (v > 0.7) of height `size`.
-* **PARTIAL_SHADING** — darkening multiplier 0.35 inside a soft-edged polygon (triangle or quad)
-  attached to one panel edge, covering 20–50 % of the panel.
-* **SURFACE_DAMAGE** — impact point (u, v); 6–12 crack polylines radiating from it, length
-  0.10–0.35 of width, colour `#DCE3EE`, 1–2 px; a lighter shattered blob `#7F93B5` of radius ≈ 0.03.
+* **PARTIAL_SHADING** - darkening multiplier 0.35 inside a soft-edged polygon (triangle or quad)
+  attached to one panel edge, covering 20-50 % of the panel.
+* **SURFACE_DAMAGE** - impact point (u, v); 6-12 crack polylines radiating from it, length
+  0.10-0.35 of width, colour `#DCE3EE`, 1-2 px; a lighter shattered blob `#7F93B5` of radius ≈ 0.03.
 * Bounding box (ground truth) = extent of the drawing + 2 % padding.
 
-## 5. Thermal appearance (simulated — not radiometric)
+## 5. Thermal appearance (simulated - not radiometric)
 
-Temperature field in °C, mapped with a **fixed range 25–75 °C** to the **inferno** colormap
-(OpenCV `COLORMAP_INFERNO`; the 256-entry LUT is in `frontend/src/three/inferno.ts`).
+Temperature field in °C, mapped with a **fixed range 25-75 °C** to the **inferno** colormap
+(OpenCV `COLORMAP_INFERNO`; the 256-entry LUT is in `packages/twin-core/src/three/inferno.ts`).
 Thermal renders are **unlit** (colour = colormap(temperature)).
 
 | Element | Temperature |
@@ -95,9 +95,9 @@ Thermal renders are **unlit** (colour = colormap(temperature)).
 | Frame | 34 |
 | Ground | 30 + noise ±1 |
 | Structures | 32 |
-| HOTSPOT | `+A·exp(−d²/2σ²)`, A = 15–35, σ = 0.03–0.08 of width, centred on (u, v) |
-| PARTIAL_SHADING region | −4 (cooler, soft edge) — not labelled |
-| SOILING region | +1.5 — not labelled |
+| HOTSPOT | `+A·exp(−d²/2σ²)`, A = 15-35, σ = 0.03-0.08 of width, centred on (u, v) |
+| PARTIAL_SHADING region | −4 (cooler, soft edge) - not labelled |
+| SOILING region | +1.5 - not labelled |
 | SURFACE_DAMAGE | no thermal signature in this simulation |
 
 Measured values derived from these images (e.g. hotspot ΔT) are **simulated measurements**.
@@ -114,7 +114,7 @@ Measured values derived from these images (e.g. hotspot ΔT) are **simulated mea
 `type` ∈ `SOILING | PARTIAL_SHADING | SURFACE_DAMAGE | HOTSPOT`. Default defect rate 18 %,
 weights SOILING 0.35, HOTSPOT 0.30, PARTIAL_SHADING 0.20, SURFACE_DAMAGE 0.15. The frontend
 draws textures from these parameters with a seeded PRNG (mulberry32(seed)). Ground truth is
-**never sent to the AI service** — the model only sees pixels. It is exposed only via the
+**never sent to the AI service** - the model only sees pixels. It is exposed only via the
 labelled "simulation ground truth" debug view and used to compute in-simulation agreement.
 
 ## 7. AI service API (ai-service, default `http://localhost:8100`)
@@ -136,7 +136,7 @@ labelled "simulation ground truth" debug view and used to compute in-simulation 
                     "measurements": {"area_px": 5120, "max_temp_c": null, "median_temp_c": null} } ] }
 ```
 
-Classes — RGB model: `0 soiling, 1 partial_shading, 2 surface_damage`; thermal model:
+Classes - RGB model: `0 soiling, 1 partial_shading, 2 surface_damage`; thermal model:
 `0 hotspot`. "Normal" is represented by images with empty label files. Thermal measurements:
 `max_temp_c` inside the box and `median_temp_c` of the whole image, recovered by inverting the
 fixed inferno colormap (simulated values).
@@ -150,7 +150,7 @@ fixed inferno colormap (simulated values).
 * `POST /missions/{id}/telemetry` `{waypoint_seq, position:[x,y,z], heading_deg, altitude, speed, battery_pct, scanned_panels}`
 * `POST /missions/{id}/captures` multipart: `waypoint_id`, `rgb` (jpeg), `thermal` (jpeg),
   `panel_bbox` (`"x0,y0,x1,y1"`), optional `meta` (JSON). Idempotent per waypoint.
-* WebSocket `/api/v1/ws/plants/{id}?token=JWT` and `/api/v1/ws/missions/{id}?token=JWT`.
+* Event channels `plants/{id}` and `missions/{id}` (formerly WebSocket `/api/v1/ws/...?token=JWT`; in the browser version they are served by the backend SharedWorker, `packages/mock-server`).
 
 Panel JSON: `{id, code, row_label, row_index, col_index, position:[x,y,z], inspection_status
 (NOT_INSPECTED|INSPECTED), condition (NOT_INSPECTED|NORMAL|LOW|MEDIUM|HIGH|CRITICAL),

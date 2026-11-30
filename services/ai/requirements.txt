@@ -1,0 +1,13 @@
+# AI service - Python 3.12. CPU/MPS on macOS arm64; CPU wheels on Linux (see Dockerfile).
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.211
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+pillow==11.0.0
+albumentations==1.4.24
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+pydantic==2.10.4
+pyyaml==6.0.2

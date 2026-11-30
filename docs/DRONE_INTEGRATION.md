@@ -19,7 +19,7 @@ capture → ai-service /detect → defects → panel condition
                                        ◀──── POST /missions/{id}/complete   (after LAND)
 ```
 
-* Waypoints are generated server-side (`backend/app/twin/geometry.py`, spec §2): HOME → TAKEOFF →
+* Waypoints are generated server-side (`packages/mock-server/src/geometry.ts`, formerly `services/api/app/twin/geometry.py`, spec §2): HOME → TAKEOFF →
   serpentine TRANSIT/INSPECT per row → RETURN → LAND.
 * Mission controls change the **backend** status; the controller follows the broadcast status, so
   the state is consistent across tabs and survives a page reload (the twin re-loads the active
@@ -50,6 +50,6 @@ capture → ai-service /detect → defects → panel condition
    streams telemetry to `POST /missions/{id}/telemetry`, and forwards camera frames to
    `POST /missions/{id}/captures`.
 3. The frontend switches from `SimulatedDroneController` to a `GatewayDroneController` that only
-   visualises telemetry — the backend contract does not change.
+   visualises telemetry - the backend contract does not change.
 4. Real hardware adds geofencing, pre-flight checks, failsafes, airspace authorisation and a human
    pilot in command. None of these exist in the MVP.

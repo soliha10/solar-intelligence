@@ -1,5 +1,12 @@
 # REST API (v1)
 
+> **Browser version.** This contract is now served by `packages/mock-server` (SharedWorker) through
+> the axios adapter of `packages/twin-core`; there is no HTTP server and no OpenAPI page. The
+> WebSocket channels below are worker event channels with the same names and payloads. Differences:
+> tokens are opaque demo tokens (no JWT), file URLs are `/api/v1/files/<key>` (the page turns them
+> into object URLs), `/ai/*` describes the simulated detector and the offline YOLO26 record. The
+> FastAPI implementation is in `legacy/services/api`.
+
 Interactive OpenAPI docs: **http://localhost:8000/api/v1/docs** (or `/api/v1/docs` behind nginx).
 
 * Auth: `Authorization: Bearer <JWT>` from `POST /auth/login`.
@@ -46,7 +53,7 @@ Interactive OpenAPI docs: **http://localhost:8000/api/v1/docs** (or `/api/v1/doc
 
 ## Digital twin, drone missions, AI and real-time (added for the simulation MVP)
 
-Shapes are defined in `docs/SIMULATION_SPEC.md` §8 and `backend/app/schemas/twin.py`.
+Shapes are defined in `docs/SIMULATION_SPEC.md` §8 and `services/api/app/schemas/twin.py`.
 
 | Method & path | Roles | Purpose |
 |---|---|---|
@@ -67,4 +74,34 @@ Shapes are defined in `docs/SIMULATION_SPEC.md` §8 and `backend/app/schemas/twi
 Mapping to the endpoint names suggested in the brief: `/api/...` → `/api/v1/...`;
 `POST /images/upload` → `POST /inspections/{id}/images` (manual) or `POST /missions/{id}/captures`
 (drone); `POST /reports/generate` → `POST /inspections/{id}/reports`; `PUT /plants/{id}` → `PATCH`;
-`POST /auth/register` → `POST /users` (admin only — self-registration is disabled deliberately).
+`POST /auth/register` → `POST /users` (admin only - self-registration is disabled deliberately).
+
+## Drone simulator and SCADA (phase 2)
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| WS | `/api/v1/ws/drone-sim?token=` | roles with `mission:run` | `mission.assigned`, `mission.status` for every plant |
+| POST | `/api/v1/scada/anomaly` | roles with `mission:run` | `{plant_id, inverter: "INV-C", expected_kw, actual_kw, observed_at}`; drop >= 8 % plans a mission over the inverter's row (201), else 422; 409 if a mission is active |
+
+Events added: `mission.assigned` (on mission creation), `task.created` (automatic O&M work order
+for CRITICAL/HIGH defects), `scada.anomaly`. Channels per event: `packages/contracts/src/twin.ts`
+(`EVENT_CHANNELS`); envelope schema: `packages/contracts/schema/events.schema.json`.
+
+
+## Demo data, analytics and demo mode (phase 3)
+
+All responses are built from `data/mock` (services/mock) and carry `is_demo: true`.
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/analytics/portfolio` | any | Portfolio totals. Today, 30 d and year values for energy, PR and availability, plus losses by cause in kWh and so'm. Also: per-plant summaries with meteo and last cleaning, 12 monthly buckets, and crews |
+| GET | `/analytics/plants/{id}` | any | Plant summary, 12 months, last 30 days, cleanings, inverter outages |
+| GET | `/scada/series?plant_id=&day=` | any | 15-min rows (GHI, t_amb, expected and actual kW, kW per inverter) for one of the last 7 days (default: the demo day, with `demo_fault`) |
+| GET | `/crews` | any | O&M crew catalog |
+| POST | `/demo/scenario` | admin, plant manager | Starts the 2-minute scenario on СЭС-1 (202). 409 if a mission is active or a scenario is running |
+| GET | `/demo/scenario` | any | `running`, `step`, `elapsed_s`, `result` (mission, defects, task ids, report, loss estimate) |
+
+Scenario events on `plants/{id}`:
+- `demo.step` at `t` = 0 scada, 8 anomaly, 10 mission, 12 flight, 40 landed, 44 task, 50 report, 58 done;
+- `demo.failed`;
+- the ordinary events: `scada.anomaly`, `mission.assigned`, `mission.status`, `mission.telemetry` (on the mission channel), `defect.created`, `task.created`, `panel.updated`, `task.updated`, `report.created`.

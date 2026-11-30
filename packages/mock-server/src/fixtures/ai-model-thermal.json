@@ -1,0 +1,35 @@
+{
+  "name": "yolo26n-thermal-synthetic",
+  "modality": "thermal",
+  "version": "20261127.1118",
+  "architecture": "YOLO26n (Ultralytics 8.4.211, NMS-free), fine-tuned from COCO-pretrained yolo26n.pt",
+  "pretrained": {
+    "file": "yolo26n.pt",
+    "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+    "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+  },
+  "classes": [
+    "hotspot",
+    "uneven_heating"
+  ],
+  "imgsz": 416,
+  "epochs": 10,
+  "epochs_completed": 10,
+  "batch": 16,
+  "device": "mps",
+  "cpu_threads": 6,
+  "weights": "best (by val fitness)",
+  "training_seconds": 483.3,
+  "trained_at": "2026-11-27T11:18:56.058805+00:00",
+  "dataset": {
+    "path": "data/synthetic/thermal",
+    "generation": {
+      "hotspot": 299,
+      "uneven_heating": 277
+    },
+    "seed": 42
+  },
+  "synthetic": true,
+  "disclaimer": "Trained and evaluated on synthetic data only. Requires real-world validation before operational use.",
+  "license": "Ultralytics YOLO is AGPL-3.0 licensed; weights trained with it inherit those terms."
+}

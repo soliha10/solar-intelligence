@@ -1,0 +1,96 @@
+{
+  "_comment": "Severity rules for AI detections (docs/AI_MODEL.md). Severity is derived from the defect class and simulated measurements, never from model confidence. Thresholds are simplified, IEC TS 62446-3-inspired values for the simulation and must be calibrated before real use.",
+  "class_map": {
+    "rgb": {
+      "soiling": "SOILING",
+      "bird_droppings": "SOILING",
+      "partial_shading": "PARTIAL_SHADING",
+      "glass_crack": "SURFACE_CRACK",
+      "surface_damage": "VISIBLE_MECHANICAL_DAMAGE"
+    },
+    "thermal": {
+      "hotspot": "HOTSPOT",
+      "uneven_heating": "UNEVEN_HEATING"
+    }
+  },
+  "rules": {
+    "HOTSPOT": {
+      "metric": "delta_t_c",
+      "thresholds": [
+        [
+          20,
+          "CRITICAL"
+        ],
+        [
+          10,
+          "HIGH"
+        ],
+        [
+          5,
+          "MEDIUM"
+        ]
+      ],
+      "default": "LOW"
+    },
+    "SOILING": {
+      "metric": "panel_area_fraction",
+      "thresholds": [
+        [
+          0.25,
+          "HIGH"
+        ],
+        [
+          0.1,
+          "MEDIUM"
+        ]
+      ],
+      "default": "LOW"
+    },
+    "PARTIAL_SHADING": {
+      "metric": "panel_area_fraction",
+      "thresholds": [
+        [
+          0.3,
+          "MEDIUM"
+        ]
+      ],
+      "default": "LOW"
+    },
+    "VISIBLE_MECHANICAL_DAMAGE": {
+      "metric": "panel_area_fraction",
+      "thresholds": [
+        [
+          0.04,
+          "CRITICAL"
+        ]
+      ],
+      "default": "HIGH"
+    },
+    "SURFACE_CRACK": {
+      "metric": "panel_area_fraction",
+      "thresholds": [
+        [
+          0.04,
+          "CRITICAL"
+        ]
+      ],
+      "default": "HIGH"
+    },
+    "UNEVEN_HEATING": {
+      "metric": "delta_t_c",
+      "thresholds": [
+        [
+          10,
+          "HIGH"
+        ],
+        [
+          5,
+          "MEDIUM"
+        ]
+      ],
+      "default": "LOW"
+    }
+  },
+  "review_confidence_below": 0.5,
+  "panel_centre_margin": 0.0
+}

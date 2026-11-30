@@ -1,44 +1,82 @@
 # Architecture
 
+> **Current setup (browser version).** The backend now runs in the browser: `packages/mock-server`
+> is a TypeScript port of the FastAPI service below, hosted in a SharedWorker (`/si-mock-worker.js`)
+> that every tab of `http://localhost:5180` shares. REST calls go through an axios adapter
+> (`packages/twin-core/src/services/http.ts`) and the WebSocket channels are replaced by the worker's
+> event channels with the same names and payloads. State and files (captures, uploads, PDFs) live in
+> IndexedDB. The YOLO26 service is replaced by a simulated detector that derives detections from the
+> panels' simulated ground truth. The dashboard is served at `/`, the drone simulator at `/sim/`.
+> The diagram and tables below describe the same data flow; read "API" as the worker and "WS" as an
+> event channel. The former server code is kept in `legacy/`.
+
+Two separate web apps share one API. They exchange data only through REST and WebSocket, with
+the payloads defined in `packages/contracts`.
+
 ```
-┌──────────────────────────── Browser (React + R3F) ────────────────────────────┐
-│ 3D Digital Twin ── SimulatedDroneController ── CaptureRig (offscreen RGB+thermal)│
-│        ▲  Zustand store ◀── WebSocket (plants/{id}, missions/{id})              │
-└────────┼──────────────────────────────┬──────────────────────────────────────────┘
-         │ REST /api/v1                 │ captures (JPEG ×2 + panel_bbox), telemetry
-         ▼                              ▼
-┌──────────────────────── FastAPI backend ────────────────────────┐      ┌───────────── ai-service ─────────────┐
-│ missions · twin · captures · defects · maintenance · reports      │ HTTP │ FastAPI /detect /models /metrics     │
-│ severity rules · WebSocket broadcaster (after-commit) · RBAC      │─────▶│ YOLOv8n RGB model · YOLOv8n thermal  │
-└───────────────┬───────────────────────────────┬───────────────────┘      │ trained on synthetic data only       │
-                ▼                               ▼                          └──────────────────────────────────────┘
-       PostgreSQL 16 + PostGIS           Local storage (captures, uploads, reports)
+┌──────── apps/dashboard (:5173) ────────┐            ┌──────── apps/drone-sim (:5174) ─────────┐
+│ KPI · GIS · defects · O&M · reports     │            │ 3D twin (pilot) · SimulatedDroneController│
+│ 3D twin in OBSERVER mode (telemetry)    │            │ CaptureRig: offscreen RGB + thermal       │
+│ plans missions, never flies the drone   │            │ Smart Hangar: auto take-off on assignment │
+└───────┬───────────────────▲─────────────┘            └──────┬───────────────────▲───────────────┘
+        │ POST /missions    │ WS plants/{id}, missions/{id}    │ start, telemetry, │ WS drone-sim,
+        ▼                   │                                  ▼ captures          │ plants/{id}
+┌──────────────────────────────── services/api (FastAPI) ─────────────────────────────────┐   ┌── services/ai ──┐
+│ missions · twin · captures · defects · auto O&M tasks · SCADA anomalies · reports · RBAC │──▶│ /detect (YOLO)  │
+│ emit() -> system_events + WebSocket broadcast after commit                              │   └─────────────────┘
+└───────────────┬──────────────────────────────▲──────────────────────────────────────────┘
+                ▼                              │ POST /scada/anomaly
+        PostgreSQL 16 + PostGIS         services/mock (simulated SCADA feed)
 ```
 
-The end-to-end flow (the core product):
+Shared code: `packages/twin-core` (3D scene, controller, store, API client) and
+`packages/contracts` (types + JSON Schema). The apps never import each other.
 
-**Simulated drone → synthetic camera capture → AI detection → backend → PostgreSQL → WebSocket →
-3D twin update → maintenance task → PDF report.**
+## Data exchange
 
-1. `POST /missions` generates waypoints server-side (`app/twin/geometry.py`, spec §2).
-2. `POST /missions/{id}/start` sets RUNNING, creates the mission's inspection, and broadcasts
-   `mission.status`. The browser's `MissionRunner` drives a `SimulatedDroneController` from that status.
-3. At each INSPECT waypoint the browser renders two 640×640 offscreen frames from the actual Three.js
-   scene: an RGB pass (lit) and a thermal pass (unlit, simulated temperature colormap). It then uploads
-   them with the projected `panel_bbox`, with retry and idempotency per waypoint.
-4. The backend stores the images and calls **ai-service** for each modality, with retry and backoff.
-   It keeps only detections centred on the target panel, maps them to panel UV, derives severity from
-   documented rules, and upserts defects (unique per inspection, panel and type). It then updates panel
-   condition, waypoint status and mission counters. All of this happens in one transaction.
-5. After commit it emits `capture.processed`, `defect.created` and `panel.updated`. Each event is
-   also persisted as a `system_events` row. The twin recolours the panel and drops a marker at the
-   detection's UV position, with no page reload.
-6. Defects feed maintenance tasks. Completing a task resolves the defect, the panel condition is
-   recomputed, and `panel.updated` is broadcast.
-7. The PDF report includes mission, drone, coverage, defects, capture images with boxes, and the
-   synthetic-data disclaimer.
+| # | From -> to | Message | Channel |
+|---|---|---|---|
+| 1 | Dashboard -> API | `POST /missions` | REST |
+| 2 | API -> drone-sim, dashboard | `mission.assigned` (mission + waypoints) | `drone-sim`, `plants/{id}` |
+| 3 | drone-sim -> API | `POST /missions/{id}/start` after the hangar opens (2,5 s) | REST |
+| 4 | API -> all | `mission.status` | `drone-sim`, `plants/{id}`, `missions/{id}` |
+| 5 | drone-sim -> API | `POST /missions/{id}/telemetry` (1 Hz) | REST |
+| 6 | API -> dashboard | `mission.telemetry` (drone mirrored in observer mode) | `missions/{id}` |
+| 7 | drone-sim -> API | `POST /missions/{id}/captures` (RGB + IR JPEG, panel bbox) | REST |
+| 8 | API -> AI | `POST /detect` per modality | HTTP |
+| 9 | API -> both apps | `capture.processed`, `defect.created`, `task.created` (CRITICAL/HIGH), `panel.updated` | `plants/{id}`, `missions/{id}` |
+| 10 | SCADA mock -> API | `POST /scada/anomaly` -> `scada.anomaly` + automatic mission (back to step 2) | REST, `plants/{id}` |
 
-## Backend (`backend/app`)
+Commands from the dashboard (pause, return home, stop) change the mission status in the API; the
+drone simulator obeys `mission.status`. The API is the source of truth for mission state.
+
+Auth: the drone simulator signs in with the `drone-sim@solar-intelligence.demo` service account
+(DRONE_OPERATOR role). `/ws/drone-sim` accepts only accounts allowed to run missions.
+
+Verified by `services/api/tests/test_contracts.py` (every emitted event matches the JSON Schema and
+goes to the documented channels) and `e2e/mission-flow.mjs` (two browser contexts, full flow; both now in `legacy/`, the browser version is covered by `packages/mock-server` tests).
+
+## Demo data and demo mode (phase 3)
+
+```
+services/mock/solar_mock (seed 42) --writes--> data/mock/*.json --read-only--> services/api/app/demo
+   catalog, daily, intraday SCADA, history          fixtures.py | analytics.py | history_seed.py | scenario.py
+                                                     |              |                |
+                     /analytics/*, /scada/series, /crews     seed: 3 plants + 12 months     POST /demo/scenario
+                                                                                         (now 2 min, real services)
+```
+
+The scenario calls the same functions that operation uses:
+- `report_anomaly` (SCADA);
+- `create_mission(notify_drone_sim=False)`;
+- `apply_action`;
+- `record_telemetry`;
+- `_auto_tasks`;
+- `generate_report`.
+
+Between those calls it emits `demo.step`. The dashboard keeps one WebSocket per plant (`LiveConnections`), sends the events over an in-app bus to the demo overlay and the defect cards, and refreshes the lists.
+
+## Backend (`services/api/app`)
 
 | Layer | Folder | Responsibility |
 |---|---|---|
@@ -57,13 +95,13 @@ Mission state machine: `PLANNED → RUNNING ⇄ PAUSED`, `RUNNING|PAUSED → RET
 The WebSocket broadcaster is in-process. Run a single API worker, or replace `Broadcaster` with
 Redis or Postgres LISTEN/NOTIFY; `emit()` stays the same.
 
-## ai-service (`ai-service/`)
+## ai-service (`services/ai/`)
 
 Independent FastAPI service holding the models. The data generator, training, evaluation and
 inference live there (see `docs/AI_MODEL.md`). Replacing the synthetic-trained models with
 real-world models only requires serving the same `/detect` contract (`docs/SIMULATION_SPEC.md` §7).
 
-## Frontend (`frontend/src`)
+## Frontend (`apps/dashboard/src`)
 
 | Folder | Contents |
 |---|---|

@@ -1,6 +1,9 @@
 # Database schema
 
-PostgreSQL 16 + PostGIS 3.4. Managed by Alembic (`backend/migrations`). Enums are stored as
+> **Former schema.** The browser version keeps the same entities as one JSON document in IndexedDB
+> (`packages/mock-server/src/types.ts`); this PostgreSQL schema belongs to `legacy/services/api`.
+
+PostgreSQL 16 + PostGIS 3.4. Managed by Alembic (`legacy/services/api/migrations`). Enums are stored as
 `VARCHAR(32)` with `CHECK` constraints. All timestamps are `timestamptz`.
 
 ```
@@ -18,7 +21,7 @@ users ─┬─< inspections (created_by)          solar_plants ─┬─< inspe
 | `inspections` | plant_id → CASCADE, title, inspection_type, inspection_date, status, total_images, total_defects, created_by, completed_at | Types RGB/THERMAL/RGB_AND_THERMAL; statuses PLANNED/IN_PROGRESS/PROCESSING/COMPLETED/FAILED |
 | `inspection_images` | inspection_id → CASCADE, file_name (unique uuid), original_file_name, file_path (relative key), image_type, mime_type, file_size, width, height, sha256, latitude, longitude, captured_at, uploaded_by, uploaded_at | Binary data lives in storage, not in the DB |
 | `diagnostic_runs` | inspection_id, provider, provider_version, is_simulated, status, images_processed, defects_created, error_message, triggered_by, started_at, finished_at | Audit trail of every diagnostics execution |
-| `defects` | inspection_id, plant_id, image_id → SET NULL, defect_type, title, description, severity, confidence_score (nullable, 0–1), latitude, longitude, **location** `POINT`, panel_identifier, bounding_box JSONB, recommendation, detection_source, status, diagnostic_run_id | CHECK: lat/lon both set or both null; confidence range |
+| `defects` | inspection_id, plant_id, image_id → SET NULL, defect_type, title, description, severity, confidence_score (nullable, 0-1), latitude, longitude, **location** `POINT`, panel_identifier, bounding_box JSONB, recommendation, detection_source, status, diagnostic_run_id | CHECK: lat/lon both set or both null; confidence range |
 | `maintenance_tasks` | plant_id, defect_id → SET NULL, title, description, priority, status, assigned_to, due_date, completed_at, resolution_notes, created_by | Priorities URGENT/HIGH/MEDIUM/LOW |
 | `inspection_reports` | inspection_id, report_number (unique), file_path, file_size, defect_count, contains_simulated_results, generated_at, generated_by | |
 | `activity_logs` | user_id, entity_type, entity_id, action, details JSONB, created_at | Index on (entity_type, entity_id) |
@@ -45,7 +48,7 @@ ai_models ─< captured_images, defects
 | `captured_images` | mission_id, inspection_id, waypoint_id, panel_id, image_type, file_path, size, panel_bbox JSONB, status, detections JSONB, ai_model_id, inference_ms | **Unique (waypoint_id, image_type)** ⇒ idempotent uploads |
 | `ai_models` | name + version (unique), modality, classes, metrics, details, synthetic_trained | Synced from ai-service |
 | `system_events` | event_type, plant_id, mission_id, payload JSONB, created_at | Every WebSocket event except telemetry |
-| `solar_plants` (+) | layout_rows (1–26), layout_panels_per_row (1–40), sim_seed, sim_defect_rate (0–1) | CHECK constraints |
+| `solar_plants` (+) | layout_rows (1-26), layout_panels_per_row (1-40), sim_seed, sim_defect_rate (0-1) | CHECK constraints |
 | `inspections` (+) | mission_id (unique FK) | Mission-generated inspection |
 | `defects` (+) | panel_id, captured_image_id, ai_model_id, image_type, panel_u, panel_v | **Partial unique index (inspection_id, panel_id, defect_type) WHERE panel_id IS NOT NULL** ⇒ no duplicate detections |
 
@@ -56,7 +59,7 @@ Additions beyond the original brief (documented assumptions): `solar_plants.boun
 Commands:
 
 ```bash
-cd backend
+cd legacy/services/api
 .venv/bin/alembic upgrade head        # apply
 .venv/bin/alembic downgrade -1        # roll back one
 .venv/bin/alembic revision --autogenerate -m "message"   # new migration after model changes

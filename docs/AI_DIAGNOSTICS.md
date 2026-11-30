@@ -1,4 +1,4 @@
-# AI Diagnostics — current state, limitations and integration path
+# AI Diagnostics - current state, limitations and integration path
 
 ## Honest status
 
@@ -6,11 +6,11 @@
 |---|---|
 | Labelled dataset | **None** |
 | Trained model | **None** |
-| Validated accuracy / precision / recall | **None — no claims are made** |
-| Diagnostics in the MVP | `DemoDiagnosticsProvider` — **simulated, deterministic results** |
+| Validated accuracy / precision / recall | **None - no claims are made** |
+| Diagnostics in the MVP | `DemoDiagnosticsProvider` - **simulated, deterministic results** |
 
 Every defect produced by the demo provider is stored with `detection_source = DEMO`,
-`confidence_score = NULL`, and a description suffixed `[SIMULATED — not a validated AI result]`.
+`confidence_score = NULL`, and a description suffixed `[SIMULATED - not a validated AI result]`.
 The UI shows a **DEMO** badge on every such record, a warning before diagnostics are run,
 a banner wherever results are displayed, and the PDF report carries a "SIMULATED DIAGNOSTICS"
 banner and per-page footer.
@@ -27,7 +27,7 @@ app/services/diagnostics.py      orchestration: claim inspection, run provider, 
         │ depends only on ▼
 app/diagnostics/base.py          DiagnosticsProvider (ABC), ImageInput, Detection, ProviderUnavailableError
 app/diagnostics/demo.py          DemoDiagnosticsProvider      (selected by DIAGNOSTICS_PROVIDER=demo)
-app/diagnostics/model_provider.py FutureModelDiagnosticsProvider (DIAGNOSTICS_PROVIDER=model — stub)
+app/diagnostics/model_provider.py FutureModelDiagnosticsProvider (DIAGNOSTICS_PROVIDER=model - stub)
 app/diagnostics/preprocessing.py  OpenCV helpers (decode, normalise, brightest region, grid cell)
 app/diagnostics/catalog.py        defect categories → modality + recommendation text
 ```
@@ -49,7 +49,7 @@ class DiagnosticsProvider(ABC):
 ```
 
 `Detection` carries `defect_type`, `severity`, `title`, `description`, `recommendation`,
-`confidence` (calibrated 0–1 for real models; `None` for simulations) and a pixel
+`confidence` (calibrated 0-1 for real models; `None` for simulations) and a pixel
 `bounding_box`. Defect coordinates are **never produced by the provider**: they are copied
 from the source image's EXIF GPS when present, otherwise left NULL and shown as
 "Location unavailable".
@@ -62,7 +62,7 @@ from the source image's EXIF GPS when present, otherwise left NULL and shown as
   * THERMAL → Hotspot (HIGH), Uneven heating (MEDIUM), Abnormal thermal zone (LOW)
   * RGB → Dust/sand (MEDIUM), Partial shading (LOW), Visible mechanical damage (CRITICAL), Soiling (LOW)
 * Thermal boxes: the brightest connected region (OpenCV percentile threshold) on the
-  pseudo-coloured image — an illustrative placement, not a temperature measurement.
+  pseudo-coloured image - an illustrative placement, not a temperature measurement.
   RGB boxes: a deterministic grid cell.
 
 ### Failure handling & idempotency
@@ -74,11 +74,11 @@ from the source image's EXIF GPS when present, otherwise left NULL and shown as
   provider error the transaction is rolled back, the run is recorded as `FAILED`, the
   inspection becomes `FAILED` and can be retried.
 * Runs execute synchronously in the request (fine for MVP volumes). For production, move
-  `_process` into a worker (Celery/RQ/Arq) — the claim/transaction logic stays the same.
+  `_process` into a worker (Celery/RQ/Arq) - the claim/transaction logic stays the same.
 
 ## Integrating a real model
 
-1. Implement `FutureModelDiagnosticsProvider.load()` / `analyze()` (see docstring) — e.g.
+1. Implement `FutureModelDiagnosticsProvider.load()` / `analyze()` (see docstring) - e.g.
    a YOLOv8 detector exported to TorchScript or ONNX; add `torch`/`onnxruntime` to
    `requirements.txt`.
 2. Map model class ids → `DefectType`; derive severity from validated thresholds
@@ -93,14 +93,14 @@ classical thermal analyser using radiometric R-JPEG temperature arrays.
 
 ## Dataset requirements (before training)
 
-* **Volume:** start with ≥ 2,000–5,000 annotated images per modality, covering several
+* **Volume:** start with ≥ 2,000-5,000 annotated images per modality, covering several
   plants, module types, seasons, times of day and flight altitudes; more for rare classes.
 * **Thermal:** radiometric data (R-JPEG/TIFF) with emissivity, ambient temperature,
   irradiance (≥ 600 W/m² recommended) and flight metadata recorded.
 * **RGB:** consistent GSD, nadir and oblique views, varied lighting/soiling conditions.
 * **Ground truth:** findings confirmed on site (handheld IR, I-V curve, visual check, EL where
-  needed) — not only visual opinion from imagery.
-* **Splits:** split **by plant/flight**, not by image, to avoid leakage — e.g. 70 % train,
+  needed) - not only visual opinion from imagery.
+* **Splits:** split **by plant/flight**, not by image, to avoid leakage - e.g. 70 % train,
   15 % validation, 15 % test; keep the test set frozen.
 
 ## Annotation requirements

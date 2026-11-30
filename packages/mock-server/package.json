@@ -1,0 +1,23 @@
+{
+  "name": "@si/mock-server",
+  "private": true,
+  "version": "0.1.0",
+  "description": "In-browser backend of SMART SOLAR: the former FastAPI contract (/api/v1, event channels) in a SharedWorker with IndexedDB persistence, a simulated detector and jsPDF reports.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jspdf": "4.2.1"
+  },
+  "peerDependencies": {
+    "axios": "1.7.9"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "esbuild": "0.24.0",
+    "typescript": "5.7.2",
+    "vitest": "3.0.5"
+  }
+}

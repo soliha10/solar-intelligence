@@ -1,31 +1,17 @@
-# Convenience commands. See README.md for the equivalent raw commands.
-COMPOSE = docker compose
-PY = backend/.venv/bin/python
+# Convenience commands. See README.md. No Docker, no Python at runtime: the backend runs in the
+# browser (packages/mock-server). The former docker / backend targets are in legacy/Makefile.
 
-.PHONY: up down logs build migrate seed seed-reset test test-backend test-frontend dev-backend dev-frontend samples
+.PHONY: dev build preview typecheck test mock-data
 
-up:            ## Build and start db, backend, frontend (http://localhost:8080)
-	$(COMPOSE) up -d --build
-down:          ## Stop all containers (data volume is kept)
-	$(COMPOSE) down
-logs:
-	$(COMPOSE) logs -f backend frontend
-migrate:       ## Apply database migrations inside the backend container
-	$(COMPOSE) exec backend alembic upgrade head
-seed:          ## Seed demo data (no-op if users exist)
-	$(COMPOSE) exec backend python -m app.seed
-seed-reset:    ## Wipe application data and re-seed demo data
-	$(COMPOSE) exec backend python -m app.seed --reset
-test: test-backend test-frontend
-test-backend:  ## Run pytest inside the backend container
-	$(COMPOSE) exec backend pytest
-test-frontend: ## Run vitest locally
-	cd frontend && npm test
-
-# --- Local (non-Docker) development ---
-dev-backend:
-	cd backend && .venv/bin/alembic upgrade head && .venv/bin/uvicorn app.main:app --reload --port 8000
-dev-frontend:
-	cd frontend && npm run dev
-samples:       ## Regenerate synthetic sample images into ./samples
-	cd backend && .venv/bin/python -m scripts.generate_samples
+dev:           ## http://localhost:5180 (dashboard) and http://localhost:5180/sim/ (drone simulator)
+	npm run dev
+build:         ## Production build into dist/
+	npm run build
+preview:       ## Serve dist/ on :5180
+	npm run preview
+typecheck:
+	npm run typecheck
+test:          ## vitest: mock backend, dashboard + twin-core, drone simulator (one after another)
+	npm test
+mock-data:     ## Regenerate the deterministic DEMO fixtures in data/mock (offline tool, Python stdlib)
+	cd services/mock && python3 -m solar_mock

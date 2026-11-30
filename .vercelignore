@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv
+.run
+node_modules
+**/node_modules
+dist
+**/dist
+legacy
+services
+samples
+storage
+simulation
+docs
+data/synthetic

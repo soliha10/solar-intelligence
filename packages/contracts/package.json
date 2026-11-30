@@ -1,0 +1,7 @@
+{
+  "name": "@si/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shared API and WebSocket event contracts (TypeScript types + JSON Schema) for the dashboard, drone-sim and API.",
+  "type": "module"
+}

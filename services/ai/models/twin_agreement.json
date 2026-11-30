@@ -1,0 +1,533 @@
+{
+  "mission": "MSN-0001",
+  "plant": "СЭС-1 · Навоийская область",
+  "rows": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "panels": 72,
+  "panels_exact_match": 72,
+  "per_class": {
+    "HOTSPOT": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "PARTIAL_SHADING": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "SOILING": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "SURFACE_CRACK": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "per_panel": [
+    {
+      "panel": "PANEL-A02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A03",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A04",
+      "ground_truth": [
+        "PARTIAL_SHADING"
+      ],
+      "model": [
+        "PARTIAL_SHADING"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A06",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B10",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B06",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B04",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B03",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-B01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C03",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C04",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C06",
+      "ground_truth": [
+        "HOTSPOT"
+      ],
+      "model": [
+        "HOTSPOT"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D11",
+      "ground_truth": [
+        "HOTSPOT"
+      ],
+      "model": [
+        "HOTSPOT"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D06",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D04",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D03",
+      "ground_truth": [
+        "SOILING"
+      ],
+      "model": [
+        "SOILING"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D02",
+      "ground_truth": [
+        "HOTSPOT"
+      ],
+      "model": [
+        "HOTSPOT"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-C01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-D12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E03",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E04",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E06",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-E12",
+      "ground_truth": [
+        "HOTSPOT"
+      ],
+      "model": [
+        "HOTSPOT"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F09",
+      "ground_truth": [
+        "SOILING"
+      ],
+      "model": [
+        "SOILING"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F08",
+      "ground_truth": [
+        "PARTIAL_SHADING"
+      ],
+      "model": [
+        "PARTIAL_SHADING"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F07",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F06",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F04",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F03",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-F01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    }
+  ],
+  "level": "panel (class present / absent), not box IoU",
+  "evaluated_at": "2026-11-27T11:22:48+00:00",
+  "synthetic_only": true
+}

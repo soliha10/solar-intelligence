@@ -1,0 +1,16 @@
+{
+  "name": "@si/twin-core",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shared 3D SES scene, simulated drone controller, twin store and API client used by both apps.",
+  "type": "module",
+  "peerDependencies": {
+    "@react-three/drei": "9.117.3",
+    "@react-three/fiber": "8.17.10",
+    "axios": "1.7.9",
+    "react": "18.3.1",
+    "sonner": "1.7.1",
+    "three": "0.170.0",
+    "zustand": "5.0.2"
+  }
+}

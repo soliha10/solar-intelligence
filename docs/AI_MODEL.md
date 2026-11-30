@@ -1,125 +1,152 @@
-# AI model — synthetic dataset, training, evaluation
+# AI model - YOLO26 on simulator-rendered synthetic data
 
-> **Synthetic data only.** Both detectors are trained and evaluated exclusively on procedurally
-> generated images. The numbers below describe performance **on synthetic validation images**;
-> they say nothing about real drone imagery. Real-world data collection, annotation and
-> validation are required before any operational use.
+> **Browser version.** The MVP no longer runs these models: `npm run dev` uses a simulated detector
+> (`packages/mock-server/src/detector.ts`) that derives detections from the twin's simulated ground
+> truth, labelled as a simulation in the UI. This document stays the record of the trained YOLO26
+> models; the weights and the training tooling remain in `services/ai`.
 
-## 1. Pipeline overview
+**Everything here is synthetic.** The models were trained and evaluated only on frames rendered from the
+drone simulator's three.js scene. The numbers below measure how well the model fits that simulation,
+**not** how it performs on real drone imagery. Model output is called "уверенность" (confidence), never
+"точность" (accuracy). Thermal images are simulated colour maps (fixed 25-75 °C inferno scale), not
+radiometric data. Microcracks (EL diagnostics) are not detectable from RGB/IR and are not claimed.
+
+## 1. Pipeline
 
 ```
-dataset_generator (NumPy/OpenCV, seed) ─▶ data/synthetic/{rgb,thermal}  (YOLO format + metadata)
-        │                                          │
-        │  (optional) simulation/blender/generate_dataset.py ─▶ data/synthetic_blender (same layout)
-        ▼                                          ▼
-training/train.py (YOLOv8n from scratch) ─▶ ai-service/models/{rgb,thermal}/best.pt + model.json
-evaluation/evaluate.py ─▶ models/{modality}/metrics.json   evaluation/sanity_check.py ─▶ models/sanity_check.json
-inference/app.py (FastAPI :8100) ─▶ /detect /models /metrics /health  ◀── backend capture pipeline
+apps/drone-sim/dataset.html ── headless Chrome (render_scene.mjs) ──> data/synthetic/{rgb,thermal}  (YOLO layout)
+   same panels, procedural defects, lights, 640 px capture camera as the simulator; labels = defect UV box
+   projected through the capture camera
+training/train.py   YOLO26n, fine-tuned from COCO-pretrained yolo26n.pt, 10 epochs, Apple GPU (MPS)
+evaluation/evaluate.py  -> models/<m>/metrics.json (validator P/R/mAP + confusion matrix)
+inference/app.py    POST /detect (unchanged contract) <- (former) services/api capture pipeline <- drone-sim captures
 ```
 
-## 2. Synthetic dataset
+## 2. Dataset (`data/synthetic`, seed 42, ~4 min to render)
 
-Renderers follow `docs/SIMULATION_SPEC.md` so that training images resemble what the Three.js
-drone camera captures: a 640×640 view perpendicular to a tilted module, centre panel ≈ 46 % of
-the width and 78 % of the height, neighbouring modules partly visible, sand ground, mounting rails.
+| Modality | Classes | Train / val images | Instances |
+|---|---|---|---|
+| RGB | soiling, bird_droppings, partial_shading, glass_crack | 1500 / 300 | soiling 422, bird_droppings 393, partial_shading 415, glass_crack 385 |
+| IK (thermal) | hotspot, uneven_heating | 1000 / 200 | hotspot 299, uneven_heating 277 |
 
-| Modality | Classes (YOLO id) | Rendering |
-|---|---|---|
-| RGB | 0 `soiling`, 1 `partial_shading`, 2 `surface_damage` | Cells grid (6×10), frame, busbars; soft dust blobs or bottom band; soft-edged shadow polygons (×0.35); radiating crack polylines + shattered blob |
-| Thermal (**simulated**) | 0 `hotspot` | Temperature field (°C): panel 38 ± 1, frame 34, ground 30, rails 32; gaussian hotspots +15…35 °C; fixed 25–75 °C → OpenCV `COLORMAP_INFERNO` |
-
-* **Normal** is represented by images with empty label files (~18 % of images; the generator
-  targets 22 % normal centre panels, and neighbour-panel defects add labels to some of them).
-* **Thermal distractors**: partial shading (−4 °C) and soiling (+1.5 °C) appear unlabelled, so
-  the model learns that cooler/warm-ish areas are not hotspots. Surface damage has no thermal
-  signature in this simulation. Hotspot severity uses the simulated ΔT recovered by inverting the
-  colormap — a simulated measurement, not radiometric data.
-* **No microcrack class**: hidden cell microcracks require electroluminescence imaging and are
-  not claimed to be detectable from RGB or thermal imagery.
-* **Domain randomisation** (camera homography per image): scale ±12 %, rotation ±6°, translation
-  ±3 %, mild keystone perspective; panel brightness ±6 %, sky-reflection gradient; ground noise and
-  optional row shadow; albumentations: brightness/contrast, hue/saturation, gamma, gaussian
-  noise, blur, JPEG compression (RGB) — thermal gets only noise/blur/JPEG and small affine so
-  colours keep encoding temperature.
-* **Labels** are the projected extent of each defect's drawing mask (+2 % padding); defects on
-  neighbouring panels are labelled when ≥ 50 % visible.
-* **Determinism**: every image uses `default_rng([seed, modality, split, index])` and a seeded
-  albumentations pipeline; same seed and counts ⇒ byte-identical images and labels (tested).
-
-Shipped dataset (seed 42):
-
-| Split | RGB images | RGB instances (soiling / shading / damage) | Thermal images | Hotspot instances |
-|---|---|---|---|---|
-| train | 1200 (213 unlabelled) | 633 / 341 / 258 | 800 (148 unlabelled) | 802 |
-| val | 300 (60 unlabelled) | 144 / 78 / 80 | 200 (30 unlabelled) | 210 |
-
-Regenerate: `cd ai-service && .venv/bin/python -m dataset_generator.generate --seed 42 --out ../data/synthetic --rgb-train 1200 --rgb-val 300 --thermal-train 800 --thermal-val 200`
-(≈ 6 min with 6 worker processes). Output layout: `data/synthetic/{rgb,thermal}/{images,labels}/{train,val}`,
-per-modality `dataset.yaml`, top-level `dataset.yaml`, `metadata/` (per-image ground truth JSON),
-`generation_config.json`.
+* Sample *i* = 3 x 5 panels, target panel in the middle (defect probability 0.85, neighbours 0.25, sometimes two
+  defects), drone at 2.4-4.2 m (20 % at 4.5-6.5 m) along the panel normal with lateral and look-at jitter, sun
+  intensity/direction and sky light jittered. "Normal" frames have empty label files (31-58 % of frames).
+* Defect shapes are the simulator's own procedural textures (`packages/twin-core/src/three/panelTextures.ts`);
+  bird droppings and uneven heating were added for this phase. Labels are the defect's ground-truth UV box
+  projected through the camera; boxes less than 40 % inside the frame or under 5 px are dropped.
+* Validation samples are never in train (`samples.jsonl` lists every sample's defects and split).
+* Deterministic: the same seed renders byte-identical images and labels (tested).
 
 ## 3. Training
 
-`training/train.py` builds **YOLOv8n from `yolov8n.yaml` (random initialisation)** — no
-pretrained weights are downloaded and Ultralytics runs with `YOLO_OFFLINE=1` and analytics sync
-disabled. `plots=False` (avoids font downloads), `cache=False`, `workers=2`, `amp=False`.
-Thermal training disables HSV colour augmentation. Per-epoch validation is off by default
-(CPU budget), so the exported weights are the **last epoch**; `evaluation/evaluate.py`
-performs the actual validation.
+* Ultralytics **8.4.211** (released 2026-11-11), torch 2.14.1, `yolo26n.pt` (COCO, 5.3 MB, sha256
+  `9b09cc8b...a8ad4fef`, checked before training) - transfer learning, because 10 epochs are far too few
+  from scratch.
+* 10 epochs, batch 16, workers 2, `cache=False`, `plots=False`, analytics sync off, validation every epoch
+  (weights = best by val fitness). Thermal: no HSV colour augmentation (colours encode temperature).
+* **imgsz 416 on the Apple GPU (MPS)**: at 640 px the MPS run needed 5.3 GB and stalled on an 8 GB Mac
+  (swap), and CPU training took ~11 min/epoch. 416 px / batch 16 uses ~2.4 GB: **~1.5 min per RGB epoch,
+  ~45 s per thermal epoch**. Simulator captures (640 px) are resized to 416 at inference.
+* `train_colab.ipynb` runs the same recipe on a free Colab/Kaggle GPU.
 
-TRAINING_TABLE
+## 4. Evaluation (copied verbatim from `services/ai/models/*/metrics.json`, `python -m evaluation.report`)
 
-## 4. Evaluation (real numbers from `ai-service/models/*/metrics.json`)
+| Modality | Epochs | imgsz | Batch | Device | Training time | Weights | Trained at |
+|---|---|---|---|---|---|---|---|
+| rgb | 10/10 | 416 | 16 | mps (6 threads) | 15.7 min | best (by val fitness) | 2026-11-27T11:10:50 |
+| thermal | 10/10 | 416 | 16 | mps (6 threads) | 8.1 min | best (by val fitness) | 2026-11-27T11:18:56 | 
 
-Validator: Ultralytics `model.val()` on the synthetic val split (conf 0.001, IoU 0.7 for mAP).
-Confusion matrix: Ultralytics `ConfusionMatrix` (conf 0.25, IoU 0.45) fed with the model's
-predictions on the same split; rows = predicted, columns = true, last = background.
+ **RGB** - yolo26n-rgb-synthetic (version 20261127.1110), 300 val images, evaluated 2026-11-27T11:19:02
 
-METRICS_TABLES
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| **all** | 0.972 | 0.987 | 0.990 | 0.930 |
+| soiling | 0.960 | 1.000 | 0.992 | 0.915 |
+| bird_droppings | 1.000 | 0.959 | 0.984 | 0.902 |
+| partial_shading | 0.930 | 0.988 | 0.989 | 0.951 |
+| glass_crack | 0.997 | 1.000 | 0.995 | 0.954 |
 
-### Fresh-seed sanity check (`models/sanity_check.json`)
+Confusion matrix (rows = predicted, columns = true):
 
-SANITY_TABLE
+| pred \ true | soiling | bird_droppings | partial_shading | glass_crack | background |
+|---|---|---|---|---|---|
+| soiling | 76 | 0 | 0 | 0 | 7 |
+| bird_droppings | 0 | 62 | 0 | 0 | 1 |
+| partial_shading | 0 | 0 | 67 | 0 | 8 |
+| glass_crack | 0 | 0 | 0 | 66 | 6 |
+| background | 0 | 3 | 0 | 0 | 0 |
 
-## 5. Limitations
+**THERMAL** - yolo26n-thermal-synthetic (version 20261127.1118), 200 val images, evaluated 2026-11-27T11:19:09
 
-* Synthetic-only training and evaluation; strong domain gap to real drone imagery (lighting,
-  glare, module types, motion blur, real soiling patterns, real shadows from structures).
-* Short CPU training schedules on a shared laptop; more epochs (and GPU) would improve results.
-* Thermal images are simulated colour maps, **not radiometric measurements**; temperatures
-  recovered by inverting the colormap are simulated values within 25–75 °C.
-* Detections are only as good as the Three.js renders match the generator's appearance; the
-  backend additionally filters detections to the inspected panel's projected box.
-* Model confidence is not damage severity; severity is computed separately by documented rules
-  in the backend (`backend/app/services/severity.py`).
+| Class | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| **all** | 0.986 | 0.989 | 0.994 | 0.954 |
+| hotspot | 0.998 | 1.000 | 0.995 | 0.938 |
+| uneven_heating | 0.974 | 0.978 | 0.993 | 0.970 |
+
+Confusion matrix (rows = predicted, columns = true):
+
+| pred \ true | hotspot | uneven_heating | background |
+|---|---|---|---|
+| hotspot | 45 | 0 | 1 |
+| uneven_heating | 0 | 45 | 5 |
+| background | 0 | 1 | 0 |
+ 
+
+ MSN-0001 over rows A, B, C, D, E, F of СЭС-1 · Навоийская область: 72 panels, 72 with exactly the ground-truth classes (panel (class present / absent), not box IoU).
+
+| Class | TP | FP | FN | Precision | Recall |
+|---|---|---|---|---|---|
+| HOTSPOT | 4 | 0 | 0 | 1.00 | 1.00 |
+| PARTIAL_SHADING | 2 | 0 | 0 | 1.00 | 1.00 |
+| SOILING | 2 | 0 | 0 | 1.00 | 1.00 |
+| SURFACE_CRACK | 5 | 0 | 0 | 1.00 | 1.00 |
+
+## 5. Simulator mission vs simulated ground truth (`models/twin_agreement.json`)
+
+`npm run test:e2e:ai` (former setup, now `legacy/e2e/ai-mission.mjs`) flies a drone-sim mission with the **real** models behind the API (no test double) and
+compares, per inspected panel, the defect classes stored by the AI pipeline with the panel's simulated
+ground truth (`legacy/services/api/scripts/twin_agreement.py`, panel level, not box IoU).
+
+| Mission | Panels | Exact panel match | HOTSPOT TP/FP/FN | PARTIAL_SHADING | SOILING | SURFACE_CRACK |
+|---|---|---|---|---|---|---|
+| СЭС-1, block A (`twin_agreement_blockA.json`) | 12 | 12 / 12 | 0/0/0 | 1/0/0 | 0/0/0 | 1/0/0 |
+| СЭС-1, blocks A-F (`twin_agreement.json`) | 72 | 72 / 72 | 4/0/0 | 2/0/0 | 2/0/0 | 5/0/0 |
+
+13 of 13 simulated defects were found with no false positives. This is the same procedural renderer the
+model was trained on, so it shows that the integration works end to end - it is not evidence of real-world
+performance.
+
+## 6. Promo video frame (`solar-promo/scene-data.json -> model_run`)
+
+The B shot at 8.55 s shows whole rows from far away (a different domain). On the **full frame the models
+detect nothing** (conf >= 0.05). As a drone pipeline would, the target module is cut out at the training
+scale (module = 0.416 of the crop width, the share a panel has in a median training capture, rule fixed in
+advance), resized to 640 px and sent to `/detect`:
+
+* B-14 (thermal): **hotspot, уверенность 0.82**, box on the hot cell -> the video now shows "уверенность 0,82"
+  (`confidence_source: "model"`). The same crop also produced several `uneven_heating` boxes on the warmer
+  cell patches of the promo panels (false positives of this domain), recorded in `model_run`.
+* B-12 (RGB soiling): **not detected** -> the placeholder is kept and the video shows no confidence for it.
+
+## 7. Limitations
+
+* Synthetic-only training and evaluation; large gap to real imagery (glare, real soiling, module types,
+  motion blur, real shadows). The near-perfect val metrics reflect an easy, clean, procedural domain.
+* Severity is not derived from confidence: it comes from documented rules
+  (`legacy/services/api/app/core/severity_rules.json`, ported to `packages/mock-server/src/catalog.ts`); `bird_droppings` is stored as SOILING, `glass_crack` as SURFACE_CRACK.
+* Thermal temperatures are recovered by inverting the colormap; they are simulated values.
 * No microcrack or electrical-fault detection.
 
-## 6. Retraining and swapping in a real-world model
+## 8. Retraining / real data
 
-1. Collect real RGB/radiometric-thermal imagery, annotate in YOLO format with the same class
-   names (or update `classes` in `model.json` and the backend class mapping).
-2. Train: `python -m training.train --modality rgb --epochs 150 --imgsz 640 --device 0`
-   (point `common/paths.DATA_DIR` or the yaml to the real dataset), then
-   `python -m evaluation.evaluate --modality rgb`.
-3. Drop `best.pt` + `model.json` (+ `metrics.json`) into `ai-service/models/{modality}/` — or
-   mount another directory via `AI_MODELS_DIR`. The `/detect` contract stays unchanged, so the
-   backend and frontend need no changes. For radiometric thermal data, replace the inverse
-   colormap in `inference/service.py` with real temperature extraction.
+Collect and annotate real RGB and radiometric thermal imagery with the same class names, train with
+`python -m training.train --modality rgb --epochs 100 --imgsz 640 --device 0`, evaluate, and drop
+`best.pt` + `model.json` + `metrics.json` into `services/ai/models/<modality>/` (or `AI_MODELS_DIR`). The
+`/detect` contract stays the same. For radiometric data replace the inverse colormap in `inference/service.py`.
 
-## 7. Blender path (optional, higher fidelity)
+## 9. License
 
-`simulation/blender/generate_dataset.py` (Blender 4.x, `bpy`) builds procedural panel scenes
-(brick-texture cell grid, frame, sand ground), procedural defect masks, random camera
-distance/jitter, sun strength/elevation/azimuth (shadow position), panel orientation, dust
-intensity and defect location/size; renders RGB (EEVEE/Cycles) and a simulated thermal pass
-(emission shaders through an inferno colour ramp) and projects defect extents to the camera for
-YOLO labels in the same folder layout. Run: `simulation/scripts/run_blender.sh 200 42`.
-**Blender was not installed on the development machine, so the script is only compile-checked
-and the shipped models were trained on the NumPy/OpenCV generator output.**
-
-## 8. License
-
-Ultralytics YOLO is licensed under **AGPL-3.0**. Weights trained with it and services exposing
-them are subject to AGPL terms; commercial use requires compliance or an Ultralytics enterprise
-licence. All other components used here are permissively licensed (PyTorch BSD, OpenCV Apache-2.0,
-albumentations MIT, FastAPI MIT).
+Ultralytics YOLO and the `yolo26n.pt` weights are **AGPL-3.0**; weights fine-tuned from them and services
+exposing them inherit those terms. Review before commercial use (or obtain an Ultralytics enterprise licence).

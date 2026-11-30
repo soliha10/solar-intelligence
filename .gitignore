@@ -14,9 +14,20 @@ storage/*
 *.log
 data/*
 !data/.gitkeep
+# DEMO fixtures are deterministic and small: tracked (services/mock --check keeps them fresh)
+!data/mock/
 # ai-service training runs (regenerable)
-ai-service/runs/
+services/ai/runs/
+runs/
+# downloaded pretrained weights (AGPL-3.0, fetched once: see services/ai/README.md)
+services/ai/weights/
 
 # ai-service local artefacts
-ai-service/pipeline.log
-ai-service/runs_*.log
+services/ai/pipeline.log
+services/ai/runs_*.log
+
+# E2E run logs and screenshots
+e2e/artifacts/
+*.tsbuildinfo
+.run/
+.vercel

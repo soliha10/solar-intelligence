@@ -1,0 +1,99 @@
+{
+  "modality": "rgb",
+  "model": "yolo26n-rgb-synthetic",
+  "model_version": "20261127.1110",
+  "evaluated_at": "2026-11-27T11:19:02.217322+00:00",
+  "dataset_split": "synthetic/val",
+  "images": 300,
+  "precision": 0.9718147111133107,
+  "recall": 0.9868611951240684,
+  "map50": 0.9899979855109573,
+  "map50_95": 0.9304392050041894,
+  "per_class": [
+    {
+      "class_name": "soiling",
+      "precision": 0.9602219631043636,
+      "recall": 1.0,
+      "map50": 0.9920796464328945,
+      "map50_95": 0.9149986522154883
+    },
+    {
+      "class_name": "bird_droppings",
+      "precision": 1.0,
+      "recall": 0.9589589471431196,
+      "map50": 0.9841044776119402,
+      "map50_95": 0.9020708378004842
+    },
+    {
+      "class_name": "partial_shading",
+      "precision": 0.9298010082498643,
+      "recall": 0.9884858333531545,
+      "map50": 0.9888078179989943,
+      "map50_95": 0.9505796144217135
+    },
+    {
+      "class_name": "glass_crack",
+      "precision": 0.9972358730990152,
+      "recall": 1.0,
+      "map50": 0.995,
+      "map50_95": 0.9541077155790709
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "soiling",
+      "bird_droppings",
+      "partial_shading",
+      "glass_crack",
+      "background"
+    ],
+    "matrix": [
+      [
+        76,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        62,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        67,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        66,
+        6
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "axes": "rows=predicted, columns=true",
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.45
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.09272195000297263,
+    "inference": 1.4629105566594567,
+    "loss": 2.0840002434852067e-05,
+    "postprocess": 3.6782206933382136
+  },
+  "synthetic_only": true,
+  "note": "Metrics computed on synthetic validation images only; they do not predict real-world performance."
+}

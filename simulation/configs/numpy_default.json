@@ -1,6 +1,0 @@
-{
-  "generator": "ai-service/dataset_generator (NumPy/OpenCV) — used to train the shipped models",
-  "seed": 42,
-  "counts": {"rgb": {"train": 1200, "val": 300}, "thermal": {"train": 800, "val": 200}},
-  "command": "cd ai-service && .venv/bin/python -m dataset_generator.generate --seed 42 --out ../data/synthetic --rgb-train 1200 --rgb-val 300 --thermal-train 800 --thermal-val 200"
-}

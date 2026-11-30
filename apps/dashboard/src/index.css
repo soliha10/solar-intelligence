@@ -1,0 +1,171 @@
+@import "tailwindcss";
+/* shared 3D overlays live outside this app */
+@source "../../../packages/twin-core/src";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Design tokens - dark industrial theme with restrained green accent. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: #0a0f1a;
+  --color-surface: #0f1624;
+  --color-surface-2: #141d2e;
+  --color-surface-3: #1b2639;
+  --color-border: #222e43;
+  --color-border-strong: #2e3c55;
+  --color-foreground: #e6ebf2;
+  --color-muted: #8b98ad;
+  --color-subtle: #5d6b82;
+
+  /* Blue accent from the promo video design system; orange (#ff9f43) marks AI findings. */
+  --color-primary: #4f7cff;
+  --color-primary-hover: #3b6cf6;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: rgb(79 124 255 / 0.14);
+  --color-ai: #ff9f43;
+
+  /* Outcome colours: success = positive result (done, verified, normal), danger = negative (defect, open, failed). */
+  --color-success: #22c55e;
+  --color-success-soft: rgb(34 197 94 / 0.12);
+  --color-danger: #ef4444;
+  --color-danger-soft: rgb(239 68 68 / 0.12);
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgb(245 158 11 / 0.12);
+  --color-info: #38bdf8;
+  --color-info-soft: rgb(56 189 248 / 0.12);
+
+  --color-sev-critical: #ef4444;
+  --color-sev-high: #f97316;
+  --color-sev-medium: #eab308;
+  --color-sev-low: #22c55e;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  * {
+    @apply border-border;
+  }
+  ::selection {
+    background: rgb(79 124 255 / 0.3);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+    border: 2px solid var(--color-background);
+  }
+}
+
+/* MapLibre popup restyle to match the theme */
+.maplibregl-popup-content {
+  background: var(--color-surface-2) !important;
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg) !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45) !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--color-surface-2) !important;
+  border-bottom-color: var(--color-surface-2) !important;
+}
+.maplibregl-popup-close-button {
+  color: var(--color-muted);
+  font-size: 16px;
+  padding: 2px 6px;
+}
+.maplibregl-ctrl-group {
+  background: var(--color-surface-2) !important;
+  border: 1px solid var(--color-border) !important;
+}
+.maplibregl-ctrl-group button span {
+  filter: invert(0.85);
+}
+.maplibregl-ctrl-attrib {
+  background: rgb(10 15 26 / 0.75) !important;
+  color: var(--color-muted) !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-muted) !important;
+}
+
+/* --- Demo / live animations ------------------------------------------------------------ */
+/* A telemetry value that just changed flashes briefly (twin mission panel). */
+@keyframes stat-flash {
+  from {
+    background-color: rgb(127 227 255 / 0.18);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.stat-flash {
+  animation: stat-flash 0.7s ease-out;
+}
+
+@keyframes kpi-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.kpi-card { animation: kpi-rise 0.5s ease-out both; }
+.kpi-card:nth-child(2) { animation-delay: 60ms; }
+.kpi-card:nth-child(3) { animation-delay: 120ms; }
+.kpi-card:nth-child(4) { animation-delay: 180ms; }
+.kpi-card:nth-child(5) { animation-delay: 240ms; }
+
+@keyframes plant-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(79 124 255 / 0.6); }
+  70% { box-shadow: 0 0 0 16px rgb(79 124 255 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(79 124 255 / 0); }
+}
+@keyframes plant-pulse-alert {
+  0% { box-shadow: 0 0 0 0 rgb(255 159 67 / 0.75); }
+  70% { box-shadow: 0 0 0 20px rgb(255 159 67 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(255 159 67 / 0); }
+}
+.plant-pulse {
+  width: 16px; height: 16px; border-radius: 9999px; cursor: pointer;
+  background: #4f7cff; border: 2px solid #e6ebf2;
+  animation: plant-pulse 2.2s ease-out infinite;
+}
+.plant-pulse--alert { background: #ff9f43; animation: plant-pulse-alert 1.2s ease-out infinite; }
+
+@keyframes defect-slide {
+  from { opacity: 0; transform: translateX(120%); }
+  to { opacity: 1; transform: none; }
+}
+.defect-slide { animation: defect-slide 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes demo-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.demo-pop { animation: demo-pop 0.35s ease-out both; }
+.demo-overlay { animation: kpi-rise 0.35s ease-out both; }
+
+@keyframes alarm-blink { 50% { opacity: 0.55; } }
+.scada-alarm { animation: alarm-blink 1s steps(2, start) infinite; }
+
+.demo-cta { background-image: linear-gradient(90deg, #2a52e6, #4f7cff); box-shadow: 0 0 18px rgb(79 124 255 / 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card, .plant-pulse, .defect-slide, .demo-pop, .demo-overlay, .scada-alarm { animation: none; }
+}

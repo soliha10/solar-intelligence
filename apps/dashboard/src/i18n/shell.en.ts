@@ -1,0 +1,25 @@
+import type { Dict } from "./types";
+
+export const shellEn: Dict<typeof import("./shell.ru").shellRu> = {
+  "app.name": "SMART SOLAR",
+  "app.tagline": "Inspection & Monitoring · Uzinfocom",
+  "nav.dashboard": "Overview",
+  "nav.plants": "Solar plants",
+  "nav.inspections": "Planned inspections",
+  "nav.defects": "Defects",
+  "nav.map": "GIS map",
+  "nav.twin": "3D digital twin",
+  "nav.missions": "Drone missions",
+  "nav.ai": "AI diagnostics",
+  "nav.px4": "PX4 / real drone",
+  "nav.maintenance": "O&M work orders",
+  "nav.reports": "Reports",
+  "nav.section.operations": "Operations",
+  "nav.section.analysis": "Analysis",
+  "nav.section.roadmap": "Roadmap",
+  "nav.scada": "SCADA & energy",
+  "nav.predictive": "Predictive analytics",
+  "nav.hangar": "Smart hangar",
+  "common.comingSoon": "Soon",
+  "auth.signOut": "Sign out",
+};

@@ -1,0 +1,21 @@
+{
+  "name": "solar-intelligence",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:dashboard": "npm run dev -w apps/dashboard",
+    "dev:drone-sim": "npm run dev -w apps/drone-sim",
+    "build": "npm run build -w apps/dashboard && npm run build -w apps/drone-sim",
+    "preview": "npm run preview -w apps/dashboard",
+    "typecheck": "npm run typecheck -w packages/mock-server && npm run typecheck -w apps/dashboard && npm run typecheck -w apps/drone-sim",
+    "test": "npm test -w packages/mock-server && npm test -w apps/dashboard && npm test -w apps/drone-sim",
+    "mock-data": "cd services/mock && python3 -m solar_mock"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

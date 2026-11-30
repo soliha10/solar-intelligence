@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solar-intelligence.demo/contracts/events.schema.json",
+  "title": "Solar Intelligence WebSocket event envelope",
+  "description": "Every message on /api/v1/ws/{drone-sim | plants/{id} | missions/{id}}. Payload shapes are the TypeScript types in src/twin.ts; required fields below are the ones both apps rely on.",
+  "type": "object",
+  "required": [
+    "type",
+    "data"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "connected",
+        "pong",
+        "mission.assigned",
+        "mission.status",
+        "mission.telemetry",
+        "capture.processed",
+        "capture.failed",
+        "defect.created",
+        "task.created",
+        "panel.updated",
+        "scada.anomaly",
+        "task.updated",
+        "report.created",
+        "demo.step",
+        "demo.failed",
+        "defect.verified"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "mission.assigned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "code",
+              "plant_id",
+              "status",
+              "waypoints",
+              "speed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "mission.status"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "code",
+              "plant_id",
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "mission.telemetry"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "mission_id",
+              "position",
+              "heading_deg",
+              "battery_pct",
+              "waypoint_seq"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "capture.processed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "waypoint_id",
+              "panel",
+              "detections"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "defect.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "panel_id",
+              "panel_code",
+              "defect_type",
+              "severity",
+              "confidence_score"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "title",
+              "priority",
+              "defect_id",
+              "panel_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "panel.updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "code",
+              "condition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "scada.anomaly"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "plant_id",
+              "inverter",
+              "expected_kw",
+              "actual_kw",
+              "drop_pct",
+              "rows"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "status",
+              "crew"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "report.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "report_number",
+              "inspection_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "demo.step"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "step",
+              "index",
+              "t",
+              "title",
+              "duration_s",
+              "detail"
+            ],
+            "properties": {
+              "step": {
+                "enum": [
+                  "scada",
+                  "anomaly",
+                  "mission",
+                  "flight",
+                  "landed",
+                  "task",
+                  "report",
+                  "done"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "demo.failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "error"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "defect.verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "id",
+              "panel_id",
+              "panel_code",
+              "result",
+              "status",
+              "mission_id"
+            ],
+            "properties": {
+              "result": {
+                "enum": [
+                  "CLEARED",
+                  "PERSISTS"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

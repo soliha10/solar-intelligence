@@ -1,0 +1,124 @@
+{
+  "mission": "MSN-0001",
+  "plant": "СЭС-1 · Навоийская область",
+  "rows": [
+    "A"
+  ],
+  "panels": 12,
+  "panels_exact_match": 12,
+  "per_class": {
+    "HOTSPOT": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null
+    },
+    "PARTIAL_SHADING": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "SOILING": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null
+    },
+    "SURFACE_CRACK": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "per_panel": [
+    {
+      "panel": "PANEL-A01",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A02",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A03",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A04",
+      "ground_truth": [
+        "PARTIAL_SHADING"
+      ],
+      "model": [
+        "PARTIAL_SHADING"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A05",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A06",
+      "ground_truth": [
+        "SURFACE_CRACK"
+      ],
+      "model": [
+        "SURFACE_CRACK"
+      ],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A07",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A08",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A09",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A10",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A11",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    },
+    {
+      "panel": "PANEL-A12",
+      "ground_truth": [],
+      "model": [],
+      "other_model_classes": []
+    }
+  ],
+  "level": "panel (class present / absent), not box IoU",
+  "evaluated_at": "2026-11-27T11:20:21+00:00",
+  "synthetic_only": true
+}
