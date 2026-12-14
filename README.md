@@ -33,7 +33,7 @@ npm run dev        # http://localhost:5180
 Typical flow:
 
 1. Open the drone simulator **/sim/** and sign in with the service account
-   `drone-sim@solar-intelligence.demo`. It waits in the DJI Dock 3.
+   `drone-sim@solar-intelligence.demo`. It waits in the Dock 4.
 2. In another tab open the dashboard **/**, sign in (for example `manager@…`), go to
    **3D Digital Twin** and press **Send inspection to drone**.
 3. The drone takes off in the simulator tab, flies the route, captures RGB + IR frames; the
@@ -144,7 +144,7 @@ The apps never import each other; shared code comes only from `packages/`.
 
 Sign in as `manager@…` or `admin@…` and press **Демо-режим · 2 мин** in the top bar. The dashboard switches to
 the 3D twin and a caption panel explains every step: step n / 8, what happens and why, and a live
-**Сейчас:** line refreshed every 0.5 s from the events (mission planned, take-off from the DJI Dock 3,
+**Сейчас:** line refreshed every 0.5 s from the events (mission planned, take-off from the Dock 4,
 flight progress and panels n / N, RGB + IR survey of the current panel, the finding, the work order,
 landing). While the drone flies, the camera follows it.
 
@@ -152,9 +152,9 @@ landing). While the drone flies, the camera follows it.
 |---|---|---|
 | 1. SCADA: generation monitoring for СЭС-1 | 0:00 | 12 s |
 | 2. INV-C power drop (`scada.anomaly`) | 0:12 | 10 s |
-| 3. Automatic mission over row C, pre-flight check in the DJI Dock 3 | 0:22 | 10 s |
+| 3. Automatic mission over row C, pre-flight check in the Dock 4 | 0:22 | 10 s |
 | 4. Flight along the mission waypoints (take-off 3 s, row, return, landing 3 s), 7 s hover over PANEL-C06 while the hotspot and its work order are shown | 0:32 | 35 s |
-| 5. Landing in the DJI Dock 3, mission summary | 1:07 | 11 s |
+| 5. Landing in the Dock 4, mission summary | 1:07 | 11 s |
 | 6. O&M work order assigned to Бригада O&M №1 | 1:18 | 13 s |
 | 7. PDF report | 1:31 | 11 s |
 | 8. Summary: power drop, finding, losses in kWh and so'm | 1:42 | until 2:00 |

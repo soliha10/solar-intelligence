@@ -62,7 +62,7 @@ function MissionCard({ hangar }: { hangar: HangarState }) {
   if (!mission)
     return (
       <div className="glass w-[330px] p-5" data-testid="hangar">
-        <p className="text-xs font-semibold tracking-[.16em] text-soft">DJI DOCK 3</p>
+        <p className="text-xs font-semibold tracking-[.16em] text-soft">DOCK 4</p>
         <p className="mt-2 text-lg font-bold">{tt("hangar.title")}</p>
         <p className="mt-1 text-sm text-soft">{tt("hangar.hint")}</p>
       </div>

@@ -12,7 +12,7 @@ apply to `npm run dev`.
   Same 8 steps and event contract; button "Демо-режим · 2 мин" (ru/uz/en).
 * Dashboard overlay (`features/demo/DemoOverlay.tsx`): "Шаг n / 8", the step text and a live "Сейчас:" line
   refreshed every 0.5 s (`features/demo/liveLine.ts`, from the plant events in `demoStore` and the twin
-  store's telemetry): mission planned, take-off from the DJI Dock 3, flight % and panels n / N, the panel
+  store's telemetry): mission planned, take-off from the Dock 4, flight % and panels n / N, the panel
   being imaged in RGB + IR, the finding (severity; the DEMO defect has no model confidence), the work order,
   return and landing, crew, report, losses. The twin camera follows the drone during flight and landing.
 * Colours: `--color-success` token; `success` badges are green (were blue-bordered); stat/KPI cards take a
@@ -48,7 +48,7 @@ apply to `npm run dev`.
 
 ## Final storyboard alignment: SMART SOLAR INSPECTION & MONITORING (2026-11-29)
 
-* Branding: SMART SOLAR INSPECTION & MONITORING · Uzinfocom. The simulated drone is "DJI Matrice 4TD + DJI Dock 3" (M4TD-01); "Smart Hangar" was renamed to DJI Dock 3 everywhere (migration 0005).
+* Branding: SMART SOLAR INSPECTION & MONITORING · Uzinfocom. The simulated drone is "Matrice 5TD + Dock 4" (M5TD-01); "Smart Hangar" was renamed to Dock 4 everywhere (migration 0005).
 * **Scenario 3, repair control** (new):
   - When the O&M work order is completed, the twin defect goes to UNDER_REVIEW ("проверка"), not RESOLVED, and the crew's repair is applied to the panel's simulated ground truth.
   - `POST /defects/{id}/reinspect` plans a one-panel REINSPECTION mission (migration 0004: `drone_missions.purpose`, `target_defect_ids`, defect verification fields).

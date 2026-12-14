@@ -58,8 +58,8 @@ export function ensureDrone(ctx: Ctx, plant: PlantRow): DroneRow {
     drone = {
       id: nextId(ctx.db, "drones"),
       plant_id: plant.id,
-      name: `M4TD-${String(plant.id).padStart(2, "0")}`,
-      model: "DJI Matrice 4TD + DJI Dock 3 (симуляция)",
+      name: `M5TD-${String(plant.id).padStart(2, "0")}`,
+      model: "Matrice 5TD + Dock 4 (симуляция)",
       serial_number: `SIM-${String(plant.id).padStart(4, "0")}-01`,
       is_simulated: true,
       status: "IDLE",
