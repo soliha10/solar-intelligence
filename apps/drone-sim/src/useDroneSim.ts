@@ -1,5 +1,5 @@
 // Drone-side mission handling: listens on the drone-sim event channel, takes assigned missions from the platform,
-// launches from the (simulated) DJI Dock 3 and flies them (the flight itself runs in TwinScene "pilot" mode).
+// launches from the (simulated) Dock 4 and flies them (the flight itself runs in TwinScene "pilot" mode).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tr } from "./i18n";
 import { toast } from "sonner";
